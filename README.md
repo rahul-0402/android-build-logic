@@ -40,6 +40,17 @@ ktlint rules live in [`.editorconfig`](.editorconfig) (Android Studio style, 120
 ./gradlew spotlessCheck   # what CI runs
 ```
 
+## Lint
+
+All Android modules share [`config/lint/lint.xml`](config/lint/lint.xml): security-sensitive checks are errors, version-nag checks are off (the version catalog owns versions). Each module has a `lint-baseline.xml` — existing issues are recorded there, anything new fails the build.
+
+```bash
+./gradlew lint                         # run lint everywhere
+./gradlew :sample:app:updateLintBaseline   # re-record a module's baseline
+```
+
+On PRs, CI uploads lint results as SARIF to GitHub code scanning, so findings appear inline on the diff.
+
 ## Useful flags
 
 ```bash
