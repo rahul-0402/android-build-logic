@@ -18,7 +18,7 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 - [x] Test coverage with Kover, report published on PRs
 
 ## Milestone 4 — Release
-- [ ] Module generator script (`./scripts/new-module feature:profile`)
+- [x] Module generator script (`./scripts/new-module feature:profile`)
 - [ ] Publishing convention for libraries (Maven Central)
 - [ ] Docs: how to adopt these conventions in an existing project
 - [ ] v1.0.0 release
