@@ -11,7 +11,7 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 ## Milestone 2 — Code quality
 - [x] Spotless + ktlint convention, enforced in CI
 - [x] Android Lint baseline and shared lint config
-- [ ] Dependency guard / dependency analysis for unused or leaking dependencies
+- [x] Dependency analysis for unused or leaking dependencies
 
 ## Milestone 3 — Testing
 - [ ] Unit test convention (JUnit 5, Turbine, coroutines-test)
