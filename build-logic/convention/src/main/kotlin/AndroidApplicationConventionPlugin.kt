@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import dev.rahulghag.buildlogic.AndroidConfig
 import dev.rahulghag.buildlogic.configureAndroidLint
+import dev.rahulghag.buildlogic.configureCoverage
 import dev.rahulghag.buildlogic.configureKotlinAndroid
 import dev.rahulghag.buildlogic.configureSpotless
 import dev.rahulghag.buildlogic.configureUnitTests
@@ -13,6 +14,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         configureSpotless()
         configureUnitTests()
+        configureCoverage(sourceVariant = "debug")
         // Root plugin aggregates; each module has to opt in to be analysed.
         pluginManager.apply("com.autonomousapps.dependency-analysis")
 

@@ -1,3 +1,4 @@
+import dev.rahulghag.buildlogic.configureCoverage
 import dev.rahulghag.buildlogic.configureKotlinJvm
 import dev.rahulghag.buildlogic.configureSpotless
 import dev.rahulghag.buildlogic.configureUnitTests
@@ -10,6 +11,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
         configureSpotless()
         configureUnitTests()
+        configureCoverage(sourceVariant = "jvm")
         // Root plugin aggregates; each module has to opt in to be analysed.
         pluginManager.apply("com.autonomousapps.dependency-analysis")
         configureKotlinJvm()
