@@ -1,0 +1,8 @@
+# JitPack builds a tag and serves:
+#   com.github.rahul-0402.android-build-logic:convention:<tag>
+#   com.github.rahul-0402.android-build-logic:catalog:<tag>
+# Only the build-logic included build is published; the sample app isn't built here.
+jdk:
+  - openjdk21
+install:
+  - ./gradlew -p build-logic publishToMavenLocal -Pgroup=com.github.rahul-0402.android-build-logic -Pversion=$VERSION
