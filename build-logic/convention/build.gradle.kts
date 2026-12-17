@@ -9,6 +9,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
+    compileOnly(libs.dependencyAnalysis.gradlePlugin)
 }
 
 tasks.validatePlugins {
@@ -33,6 +34,10 @@ gradlePlugin {
         register("spotless") {
             id = libs.plugins.convention.spotless.get().pluginId
             implementationClass = "SpotlessConventionPlugin"
+        }
+        register("dependencyAnalysis") {
+            id = libs.plugins.convention.dependency.analysis.get().pluginId
+            implementationClass = "DependencyAnalysisConventionPlugin"
         }
         register("jvmLibrary") {
             id = libs.plugins.convention.jvm.library.get().pluginId

@@ -11,6 +11,8 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
         configureSpotless()
+        // Root plugin aggregates; each module has to opt in to be analysed.
+        pluginManager.apply("com.autonomousapps.dependency-analysis")
         configureKotlinJvm()
 
         dependencies {
