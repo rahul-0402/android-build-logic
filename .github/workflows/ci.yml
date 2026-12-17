@@ -40,6 +40,11 @@ jobs:
       - name: Check dependency health
         run: ./gradlew buildHealth
 
+      - name: Verify publishing setup
+        run: |
+          ./gradlew publishToMavenLocal
+          ls ~/.m2/repository/dev/rahulghag/buildlogic/sample/feature-greeting/*/feature-greeting-*-sources.jar
+
       - name: Coverage report and minimum check
         run: ./gradlew :koverXmlReportCoverage :koverHtmlReportCoverage :koverVerifyCoverage
 

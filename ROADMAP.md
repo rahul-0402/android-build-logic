@@ -19,6 +19,7 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 
 ## Milestone 4 — Release
 - [x] Module generator script (`./scripts/new-module feature:profile`)
-- [ ] Publishing convention for libraries (Maven Central)
+- [x] Publishing convention for libraries (Maven Central)
+- [ ] Publish the convention plugins themselves (JitPack, versioned tags) so other repos can apply them without copying `build-logic/`
 - [ ] Docs: how to adopt these conventions in an existing project
 - [ ] v1.0.0 release

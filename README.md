@@ -28,6 +28,7 @@ android {
 | `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
 | `convention.dependency.analysis` | The root project only | `buildHealth` task: unused, misdeclared and undeclared dependencies |
 | `convention.coverage` | The root project only | Merged Kover coverage report for all modules, with a minimum enforced |
+| `convention.publishing` | Library modules you ship | Maven Central publishing with sources + javadoc jars, signing when keys are present |
 
 Every module plugin also applies Spotless with ktlint, JUnit 5 for unit tests, Kover coverage, and dependency analysis — so a new module gets formatting, tests and dependency checks without extra setup.
 
@@ -70,6 +71,28 @@ Every module runs unit tests on JUnit 5 (Jupiter) and gets `kotlinx-coroutines-t
 ```
 
 Every module contributes its unit-test coverage (debug variant for Android, the JVM variant otherwise); the root merges them. Composables, previews and Activities are excluded — they're tested with UI and screenshot tests, and counting them would only reward meaningless tests. On every PR, CI posts the coverage table as a comment and updates it on each push.
+
+## Publishing a library
+
+Add `alias(libs.plugins.convention.publishing)` to a library module, then give it a `gradle.properties`:
+
+```properties
+POM_ARTIFACT_ID=feature-greeting
+POM_NAME=Sample greeting feature
+POM_DESCRIPTION=Compose greeting screen and ViewModel.
+```
+
+Group, version, license, developer and SCM details are shared in the root `gradle.properties`. Android libraries publish their `release` variant as an AAR; Kotlin/JVM modules publish a JAR. Both get sources and javadoc jars, which Maven Central requires.
+
+```bash
+./gradlew publishToMavenLocal      # works anywhere, no credentials
+./gradlew publishToMavenCentral    # needs the secrets below
+```
+
+To publish from CI, set these repository secrets and expose them as environment variables
+(`ORG_GRADLE_PROJECT_<name>`): `mavenCentralUsername`, `mavenCentralPassword` (a Central Portal user token),
+`signingInMemoryKey`, `signingInMemoryKeyPassword`. Signing only switches on when a key is present, so local and
+PR builds don't need one. Uploads arrive in the Central Portal as a staged deployment that you release manually.
 
 ## Lint
 
