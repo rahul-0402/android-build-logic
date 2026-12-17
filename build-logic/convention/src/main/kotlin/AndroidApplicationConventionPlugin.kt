@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.ApplicationExtension
 import dev.rahulghag.buildlogic.AndroidConfig
+import dev.rahulghag.buildlogic.configureAndroidLint
 import dev.rahulghag.buildlogic.configureKotlinAndroid
 import dev.rahulghag.buildlogic.configureSpotless
 import org.gradle.api.Plugin
@@ -13,6 +14,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         extensions.configure<ApplicationExtension> {
             configureKotlinAndroid(this)
+            configureAndroidLint(lint)
             defaultConfig.targetSdk = AndroidConfig.TARGET_SDK
             testOptions.animationsDisabled = true
         }

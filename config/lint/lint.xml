@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared Android Lint rules. Every Android module points at this file through its convention plugin. -->
+<lint>
+    <!-- Versions are owned by gradle/libs.versions.toml and updated on purpose, not by lint nagging. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+
+    <!-- Things that ship bugs or leak data: fail the build. -->
+    <issue id="HardcodedDebugMode" severity="error" />
+    <issue id="SecureRandom" severity="error" />
+    <issue id="TrustAllX509TrustManager" severity="error" />
+    <issue id="UnsafeIntentLaunch" severity="error" />
+    <issue id="ExportedReceiver" severity="error" />
+    <issue id="InlinedApi" severity="error" />
+    <issue id="NewApi" severity="error" />
+
+    <!-- Resource hygiene across modules. -->
+    <issue id="UnusedResources" severity="warning" />
+    <issue id="MissingTranslation" severity="ignore" />
+</lint>
