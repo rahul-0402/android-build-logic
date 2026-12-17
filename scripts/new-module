@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Creates a new Gradle module wired to the convention plugins.
+#
+#   ./scripts/new-module feature:profile            # Android library + Compose (default for feature:*)
+#   ./scripts/new-module core:database --android    # Android library, no Compose
+#   ./scripts/new-module core:model                 # pure Kotlin/JVM (default for everything else)
+#
+# It creates the build file, source folders and an empty lint baseline, then registers the module
+# in settings.gradle.kts and in the root coverage report.
+set -euo pipefail
+
+usage() {
+  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+  exit 1
+}
+
+[[ $# -ge 1 ]] || usage
+module_path="${1#:}"
+shift
+
+kind=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --compose) kind="compose" ;;
+    --android) kind="android" ;;
+    --jvm) kind="jvm" ;;
+    *) echo "Unknown option: $1" >&2; usage ;;
+  esac
+  shift
+done
+
+if [[ ! "$module_path" =~ ^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)*$ ]]; then
+  echo "Module path must look like feature:profile (lowercase, colon-separated)." >&2
+  exit 1
+fi
+
+if [[ -z "$kind" ]]; then
+  case "$module_path" in
+    feature:*|*:feature-*) kind="compose" ;;
+    *) kind="jvm" ;;
+  esac
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+dir="$root/${module_path//://}"
+gradle_path=":$module_path"
+
+if [[ -e "$dir" ]]; then
+  echo "$dir already exists." >&2
+  exit 1
+fi
+
+base_package="$(grep -E '^module\.basePackage=' "$root/gradle.properties" | cut -d= -f2)"
+if [[ -z "$base_package" ]]; then
+  echo "Set module.basePackage in gradle.properties first." >&2
+  exit 1
+fi
+# feature:profile-settings -> <base>.feature.profilesettings
+package="$base_package.$(echo "$module_path" | tr ':' '.' | tr -d '-')"
+package_dir="${package//.//}"
+
+# projects.feature.profileSettings — the type-safe accessor Gradle generates for the path.
+accessor="projects.$(echo "$module_path" | awk -F: '{
+  for (i = 1; i <= NF; i++) {
+    n = split($i, parts, "-"); out = parts[1]
+    for (j = 2; j <= n; j++) out = out toupper(substr(parts[j], 1, 1)) substr(parts[j], 2)
+    printf "%s%s", (i > 1 ? "." : ""), out
+  }
+}')"
+
+mkdir -p "$dir/src/main/kotlin/$package_dir" "$dir/src/test/kotlin/$package_dir"
+
+case "$kind" in
+  jvm)
+    cat > "$dir/build.gradle.kts" <<EOF
+plugins {
+    alias(libs.plugins.convention.jvm.library)
+}
+EOF
+    ;;
+  android|compose)
+    {
+      echo "plugins {"
+      echo "    alias(libs.plugins.convention.android.library)"
+      [[ "$kind" == "compose" ]] && echo "    alias(libs.plugins.convention.android.compose)"
+      echo "}"
+      echo
+      echo "android {"
+      echo "    namespace = \"$package\""
+      echo "}"
+    } > "$dir/build.gradle.kts"
+    # Lint fails the first run if the baseline file is missing; start from an empty one.
+    cat > "$dir/lint-baseline.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" type="baseline">
+
+</issues>
+EOF
+    ;;
+esac
+
+touch "$dir/src/main/kotlin/$package_dir/.gitkeep" "$dir/src/test/kotlin/$package_dir/.gitkeep"
+
+# Register the module right after the last include(...) line.
+python3 - "$root/settings.gradle.kts" "$gradle_path" <<'PY'
+import sys
+path, module = sys.argv[1], sys.argv[2]
+lines = open(path).read().splitlines(keepends=True)
+last = max(i for i, l in enumerate(lines) if l.startswith("include("))
+lines.insert(last + 1, f'include("{module}")\n')
+open(path, "w").writelines(lines)
+PY
+
+# Add it to the merged coverage report.
+python3 - "$root/build.gradle.kts" "$accessor" <<'PY'
+import sys
+path, accessor = sys.argv[1], sys.argv[2]
+lines = open(path).read().splitlines(keepends=True)
+last = max(i for i, l in enumerate(lines) if l.strip().startswith("kover(projects."))
+lines.insert(last + 1, f"    kover({accessor})\n")
+open(path, "w").writelines(lines)
+PY
+
+echo "Created $gradle_path ($kind) at ${dir#"$root"/}"
+echo "  package: $package"
+echo "  next:    ./gradlew ${gradle_path}:build"

@@ -33,6 +33,16 @@ Every module plugin also applies Spotless with ktlint, JUnit 5 for unit tests, K
 
 SDK levels live in one file — [`AndroidConfig.kt`](build-logic/convention/src/main/kotlin/dev/rahulghag/buildlogic/AndroidConfig.kt). Bumping `compileSdk` for the whole project is a one-line change.
 
+## Adding a module
+
+```bash
+./scripts/new-module feature:profile            # Android library + Compose (default for feature:*)
+./scripts/new-module core:database --android    # Android library without Compose
+./scripts/new-module core:model                 # pure Kotlin/JVM (default otherwise)
+```
+
+The script creates the build file, `src/main` and `src/test` folders, an empty lint baseline for Android modules, and registers the module in `settings.gradle.kts` and the root coverage report. Packages come from `module.basePackage` in `gradle.properties` (`feature:profile-settings` → `dev.rahulghag.feature.profilesettings`). CI generates one module of each kind on every PR and builds them with all checks, so the generator can't silently rot.
+
 ## Formatting
 
 ktlint rules live in [`.editorconfig`](.editorconfig) (Android Studio style, 120 columns, Composables allowed in PascalCase). Android Studio reads the same file, so the IDE formatter and the build agree.
