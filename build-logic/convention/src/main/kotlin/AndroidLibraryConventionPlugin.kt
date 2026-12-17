@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.LibraryExtension
+import dev.rahulghag.buildlogic.configureAndroidLint
 import dev.rahulghag.buildlogic.configureKotlinAndroid
 import dev.rahulghag.buildlogic.configureSpotless
 import dev.rahulghag.buildlogic.library
@@ -15,6 +16,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)
+            configureAndroidLint(lint)
             testOptions.animationsDisabled = true
             // ":feature-greeting" -> "feature_greeting_" so resources can't collide across modules.
             resourcePrefix = path.split(":").drop(1).joinToString("_").replace('-', '_').lowercase() + "_"

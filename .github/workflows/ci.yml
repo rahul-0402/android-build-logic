@@ -9,6 +9,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  security-events: write # upload lint findings to code scanning
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,6 +35,25 @@ jobs:
 
       - name: Build, lint and unit test
         run: ./gradlew build -PwarningsAsErrors=true --stacktrace
+
+      - name: Collect lint SARIF reports
+        if: always()
+        run: |
+          mkdir -p build/sarif
+          find . -path '*/build/reports/lint-results-*.sarif' -not -path './build/*' | while read -r f; do
+            module=$(echo "$f" | cut -d/ -f2- | sed 's|/build/reports/.*||; s|/|-|g')
+            cp "$f" "build/sarif/${module}-$(basename "$f")"
+          done
+          ls build/sarif
+
+      - name: Upload lint findings to code scanning
+        if: always() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+        uses: github/codeql-action/upload-sarif@v3
+        # Reporting only; a code-scanning outage shouldn't block merges. Lint itself still fails the build above.
+        continue-on-error: true
+        with:
+          sarif_file: build/sarif
+          category: android-lint
 
       - name: Upload lint and test reports
         if: failure()
