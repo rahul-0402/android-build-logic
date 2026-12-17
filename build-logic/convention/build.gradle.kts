@@ -10,6 +10,7 @@ dependencies {
     compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
     compileOnly(libs.dependencyAnalysis.gradlePlugin)
+    compileOnly(libs.kover.gradlePlugin)
 }
 
 tasks.validatePlugins {
@@ -38,6 +39,10 @@ gradlePlugin {
         register("dependencyAnalysis") {
             id = libs.plugins.convention.dependency.analysis.get().pluginId
             implementationClass = "DependencyAnalysisConventionPlugin"
+        }
+        register("coverage") {
+            id = libs.plugins.convention.coverage.get().pluginId
+            implementationClass = "CoverageConventionPlugin"
         }
         register("jvmLibrary") {
             id = libs.plugins.convention.jvm.library.get().pluginId
