@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.LibraryExtension
 import dev.rahulghag.buildlogic.configureKotlinAndroid
+import dev.rahulghag.buildlogic.configureSpotless
 import dev.rahulghag.buildlogic.library
 import dev.rahulghag.buildlogic.libs
 import org.gradle.api.Plugin
@@ -10,6 +11,7 @@ import org.gradle.kotlin.dsl.dependencies
 class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.library")
+        configureSpotless()
 
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)
