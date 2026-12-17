@@ -75,6 +75,8 @@ Two things worth knowing:
 - **The catalog is part of the contract.** The plugins read versions from `libs`, so a consumer imports the published catalog. Need extra libraries? Add a second catalog (`create("appLibs")`) instead of editing this one.
 - **AGP, Kotlin and the tooling plugins are `compileOnly`.** The consumer's root build decides their versions; upgrading the conventions never silently upgrades AGP.
 
+Moving an existing project over? [docs/adopting.md](docs/adopting.md) walks through it one layer at a time, using `spotless.ratchetFrom` and `dependencyAnalysis.severity=warn` so `main` stays green throughout.
+
 [`tests/consumer`](tests/consumer) is a separate project built in CI against freshly published artifacts, so a change that would break consumers fails the PR here first.
 
 ## Adding a module
@@ -159,6 +161,10 @@ Fails if a module declares a dependency it doesn't use, uses one it only gets tr
 ## Useful flags
 
 ```bash
+# Gradual adoption (see docs/adopting.md)
+./gradlew spotlessCheck -Pspotless.ratchetFrom=origin/main
+./gradlew buildHealth -PdependencyAnalysis.severity=warn
+
 # Fail the build on any Kotlin warning (CI always runs with this)
 ./gradlew build -PwarningsAsErrors=true
 
