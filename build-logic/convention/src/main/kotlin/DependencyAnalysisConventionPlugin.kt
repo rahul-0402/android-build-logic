@@ -18,6 +18,8 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
             structure {
                 bundle("compose") { include("^androidx\\.compose\\..*") }
                 bundle("activity") { includeGroup("androidx.activity") }
+                bundle("lifecycle") { includeGroup("androidx.lifecycle") }
+                bundle("junit") { include("^org\\.junit\\..*") }
             }
             issues {
                 all {
@@ -25,6 +27,12 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
                     // Compose tooling is needed for @Preview in the IDE even though no code references it at compile time.
                     onUnusedDependencies {
                         exclude("androidx.compose.ui:ui-tooling", "androidx.compose.ui:ui-tooling-preview")
+                        // Added to every module by the test convention so they're there when a test needs them.
+                        exclude(
+                            "org.junit.jupiter:junit-jupiter",
+                            "app.cash.turbine:turbine",
+                            "org.jetbrains.kotlinx:kotlinx-coroutines-test",
+                        )
                     }
                 }
             }

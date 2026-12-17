@@ -5,7 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
-import dev.rahulghag.sample.greeting.GreetingScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.rahulghag.sample.greeting.GreetingRoute
+import dev.rahulghag.sample.greeting.GreetingViewModel
 import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
@@ -14,7 +18,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                GreetingScreen(name = "there", hourOfDay = LocalTime.now().hour)
+                val viewModel: GreetingViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { GreetingViewModel(currentHour = { LocalTime.now().hour }) }
+                    },
+                )
+                GreetingRoute(viewModel)
             }
         }
     }

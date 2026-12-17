@@ -14,7 +14,7 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 - [x] Dependency analysis for unused or leaking dependencies
 
 ## Milestone 3 — Testing
-- [ ] Unit test convention (JUnit 5, Turbine, coroutines-test)
+- [x] Unit test convention (JUnit 5, Turbine, coroutines-test)
 - [ ] Test coverage with Kover, report published on PRs
 
 ## Milestone 4 — Release

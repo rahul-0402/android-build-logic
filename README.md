@@ -22,13 +22,13 @@ android {
 | Plugin id | Use it for | What it sets up |
 |---|---|---|
 | `convention.android.application` | The app module | compileSdk / minSdk / targetSdk, Java 17, Kotlin compiler options |
-| `convention.android.library` | Feature and core Android modules | Same as above, plus a module-derived `resourcePrefix` and JUnit |
+| `convention.android.library` | Feature and core Android modules | Same as above, plus a module-derived `resourcePrefix` |
 | `convention.android.compose` | Any Android module with UI | Compose compiler, Compose BOM, tooling, optional stability reports |
-| `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17, JUnit |
+| `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17 |
 | `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
 | `convention.dependency.analysis` | The root project only | `buildHealth` task: unused, misdeclared and undeclared dependencies |
 
-Every module plugin also applies Spotless with ktlint, so formatting is checked everywhere without extra setup.
+Every module plugin also applies Spotless with ktlint, JUnit 5 for unit tests, and dependency analysis — so a new module gets formatting, tests and dependency checks without extra setup.
 
 SDK levels live in one file — [`AndroidConfig.kt`](build-logic/convention/src/main/kotlin/dev/rahulghag/buildlogic/AndroidConfig.kt). Bumping `compileSdk` for the whole project is a one-line change.
 
@@ -39,6 +39,16 @@ ktlint rules live in [`.editorconfig`](.editorconfig) (Android Studio style, 120
 ```bash
 ./gradlew spotlessApply   # fix formatting
 ./gradlew spotlessCheck   # what CI runs
+```
+
+## Unit tests
+
+Every module runs unit tests on JUnit 5 (Jupiter) and gets `kotlinx-coroutines-test` and Turbine on the test classpath. Failed tests print the full exception in the console, not just a link to the HTML report.
+
+[`GreetingViewModelTest`](sample/feature-greeting/src/test/kotlin/dev/rahulghag/sample/greeting/GreetingViewModelTest.kt) shows the pattern for ViewModels: a JUnit 5 `MainDispatcherExtension` replaces `Dispatchers.Main`, `runTest` drives virtual time, and Turbine asserts each emitted state in order.
+
+```bash
+./gradlew test
 ```
 
 ## Lint
