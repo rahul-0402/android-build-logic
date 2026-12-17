@@ -6,6 +6,15 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.spotless) apply false
     alias(libs.plugins.dependency.analysis) apply false
+    alias(libs.plugins.kover) apply false
     alias(libs.plugins.convention.spotless)
     alias(libs.plugins.convention.dependency.analysis)
+    alias(libs.plugins.convention.coverage)
+}
+
+// Modules whose unit-test coverage goes into the merged report.
+dependencies {
+    kover(projects.sample.app)
+    kover(projects.sample.featureGreeting)
+    kover(projects.sample.coreModel)
 }
