@@ -25,6 +25,10 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
+      # Separate step so a formatting failure is obvious at a glance in the PR checks.
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
       - name: Build, lint and unit test
         run: ./gradlew build -PwarningsAsErrors=true --stacktrace
 
