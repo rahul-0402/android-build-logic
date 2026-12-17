@@ -27,8 +27,9 @@ android {
 | `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17 |
 | `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
 | `convention.dependency.analysis` | The root project only | `buildHealth` task: unused, misdeclared and undeclared dependencies |
+| `convention.coverage` | The root project only | Merged Kover coverage report for all modules, with a minimum enforced |
 
-Every module plugin also applies Spotless with ktlint, JUnit 5 for unit tests, and dependency analysis — so a new module gets formatting, tests and dependency checks without extra setup.
+Every module plugin also applies Spotless with ktlint, JUnit 5 for unit tests, Kover coverage, and dependency analysis — so a new module gets formatting, tests and dependency checks without extra setup.
 
 SDK levels live in one file — [`AndroidConfig.kt`](build-logic/convention/src/main/kotlin/dev/rahulghag/buildlogic/AndroidConfig.kt). Bumping `compileSdk` for the whole project is a one-line change.
 
@@ -50,6 +51,15 @@ Every module runs unit tests on JUnit 5 (Jupiter) and gets `kotlinx-coroutines-t
 ```bash
 ./gradlew test
 ```
+
+## Coverage
+
+```bash
+./gradlew :koverHtmlReportCoverage   # merged report: build/reports/kover/htmlCoverage/index.html
+./gradlew :koverVerifyCoverage       # fails below coverage.minLines (gradle.properties, currently 80%)
+```
+
+Every module contributes its unit-test coverage (debug variant for Android, the JVM variant otherwise); the root merges them. Composables, previews and Activities are excluded — they're tested with UI and screenshot tests, and counting them would only reward meaningless tests. On every PR, CI posts the coverage table as a comment and updates it on each push.
 
 ## Lint
 

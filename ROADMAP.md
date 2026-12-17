@@ -15,7 +15,7 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 
 ## Milestone 3 — Testing
 - [x] Unit test convention (JUnit 5, Turbine, coroutines-test)
-- [ ] Test coverage with Kover, report published on PRs
+- [x] Test coverage with Kover, report published on PRs
 
 ## Milestone 4 — Release
 - [ ] Module generator script (`./scripts/new-module feature:profile`)
