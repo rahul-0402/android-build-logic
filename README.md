@@ -25,8 +25,20 @@ android {
 | `convention.android.library` | Feature and core Android modules | Same as above, plus a module-derived `resourcePrefix` and JUnit |
 | `convention.android.compose` | Any Android module with UI | Compose compiler, Compose BOM, tooling, optional stability reports |
 | `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17, JUnit |
+| `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
+
+Every module plugin also applies Spotless with ktlint, so formatting is checked everywhere without extra setup.
 
 SDK levels live in one file — [`AndroidConfig.kt`](build-logic/convention/src/main/kotlin/dev/rahulghag/buildlogic/AndroidConfig.kt). Bumping `compileSdk` for the whole project is a one-line change.
+
+## Formatting
+
+ktlint rules live in [`.editorconfig`](.editorconfig) (Android Studio style, 120 columns, Composables allowed in PascalCase). Android Studio reads the same file, so the IDE formatter and the build agree.
+
+```bash
+./gradlew spotlessApply   # fix formatting
+./gradlew spotlessCheck   # what CI runs
+```
 
 ## Useful flags
 

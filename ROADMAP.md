@@ -9,7 +9,7 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 - [x] GitHub Actions CI: build, unit tests, lint
 
 ## Milestone 2 — Code quality
-- [ ] Spotless + ktlint convention, enforced in CI
+- [x] Spotless + ktlint convention, enforced in CI
 - [ ] Android Lint baseline and shared lint config
 - [ ] Dependency guard / dependency analysis for unused or leaking dependencies
 

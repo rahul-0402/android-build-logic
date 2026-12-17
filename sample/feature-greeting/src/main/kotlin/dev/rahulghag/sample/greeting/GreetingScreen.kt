@@ -13,11 +13,7 @@ import dev.rahulghag.sample.model.TimeOfDay
 import dev.rahulghag.sample.model.UserName
 
 @Composable
-fun GreetingScreen(
-    name: String,
-    hourOfDay: Int,
-    modifier: Modifier = Modifier,
-) {
+fun GreetingScreen(name: String, hourOfDay: Int, modifier: Modifier = Modifier) {
     val greeting = GreetingFactory.create(name, hourOfDay)
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text = greeting.message, style = MaterialTheme.typography.headlineSmall)
@@ -25,8 +21,7 @@ fun GreetingScreen(
 }
 
 internal object GreetingFactory {
-    fun create(name: String, hourOfDay: Int): Greeting =
-        Greeting(UserName(name), TimeOfDay.fromHour(hourOfDay))
+    fun create(name: String, hourOfDay: Int): Greeting = Greeting(UserName(name), TimeOfDay.fromHour(hourOfDay))
 }
 
 @Preview(showBackground = true)

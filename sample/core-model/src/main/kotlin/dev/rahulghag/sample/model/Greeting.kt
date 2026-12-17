@@ -15,7 +15,8 @@ data class Greeting(val name: UserName, val timeOfDay: TimeOfDay) {
 enum class TimeOfDay(val label: String) {
     MORNING("morning"),
     AFTERNOON("afternoon"),
-    EVENING("evening");
+    EVENING("evening"),
+    ;
 
     companion object {
         fun fromHour(hour: Int): TimeOfDay {
