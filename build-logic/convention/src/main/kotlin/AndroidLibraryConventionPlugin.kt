@@ -13,6 +13,8 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.library")
         configureSpotless()
+        // Root plugin aggregates; each module has to opt in to be analysed.
+        pluginManager.apply("com.autonomousapps.dependency-analysis")
 
         extensions.configure<LibraryExtension> {
             configureKotlinAndroid(this)

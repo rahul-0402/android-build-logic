@@ -11,6 +11,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.application")
         configureSpotless()
+        // Root plugin aggregates; each module has to opt in to be analysed.
+        pluginManager.apply("com.autonomousapps.dependency-analysis")
 
         extensions.configure<ApplicationExtension> {
             configureKotlinAndroid(this)

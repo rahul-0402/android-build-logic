@@ -26,6 +26,7 @@ android {
 | `convention.android.compose` | Any Android module with UI | Compose compiler, Compose BOM, tooling, optional stability reports |
 | `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17, JUnit |
 | `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
+| `convention.dependency.analysis` | The root project only | `buildHealth` task: unused, misdeclared and undeclared dependencies |
 
 Every module plugin also applies Spotless with ktlint, so formatting is checked everywhere without extra setup.
 
@@ -50,6 +51,14 @@ All Android modules share [`config/lint/lint.xml`](config/lint/lint.xml): securi
 ```
 
 On PRs, CI uploads lint results as SARIF to GitHub code scanning, so findings appear inline on the diff.
+
+## Dependency health
+
+```bash
+./gradlew buildHealth
+```
+
+Fails if a module declares a dependency it doesn't use, uses one it only gets transitively, or uses `implementation` where `api` is needed (and the reverse). Advice lands in `build/reports/dependency-analysis/build-health-report.txt`. Compose and Activity artifacts are grouped as bundles, so declaring `material3` is enough for the rest of Compose.
 
 ## Useful flags
 
