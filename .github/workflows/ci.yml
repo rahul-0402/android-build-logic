@@ -12,6 +12,7 @@ concurrency:
 permissions:
   contents: read
   security-events: write # upload lint findings to code scanning
+  pull-requests: write # post the coverage summary comment
 
 jobs:
   build:
@@ -39,6 +40,23 @@ jobs:
       - name: Check dependency health
         run: ./gradlew buildHealth
 
+      - name: Coverage report and minimum check
+        run: ./gradlew :koverXmlReportCoverage :koverHtmlReportCoverage :koverVerifyCoverage
+
+      - name: Summarise coverage
+        if: always() && hashFiles('build/reports/kover/reportCoverage.xml') != ''
+        run: |
+          min=$(grep "^coverage.minLines=" gradle.properties | cut -d= -f2)
+          python3 scripts/coverage-summary.py build/reports/kover/reportCoverage.xml "$min" > coverage-summary.md
+          cat coverage-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment coverage on PR
+        if: always() && github.event_name == 'pull_request' && hashFiles('coverage-summary.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: coverage
+          path: coverage-summary.md
+
       - name: Collect lint SARIF reports
         if: always()
         run: |
@@ -65,5 +83,6 @@ jobs:
           name: reports
           path: |
             build/reports/dependency-analysis/
+            build/reports/kover/
             **/build/reports/
             **/build/test-results/
