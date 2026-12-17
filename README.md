@@ -1,5 +1,69 @@
 # android-build-logic
 
+[![CI](https://github.com/rahul-0402/android-build-logic/actions/workflows/ci.yml/badge.svg)](https://github.com/rahul-0402/android-build-logic/actions/workflows/ci.yml)
+
 Gradle convention plugins, a shared version catalog and a CI setup for multi-module Android projects.
 
-Work in progress — see [ROADMAP.md](ROADMAP.md).
+In a project with 30+ modules, every `build.gradle.kts` used to repeat the same 60–80 lines: SDK levels, JVM target, Compose setup, test dependencies. One module would drift, and you'd find out when the release build broke. This repo moves all of that into a handful of plugins, so a module declares *what* it is and nothing else:
+
+```kotlin
+plugins {
+    alias(libs.plugins.convention.android.library)
+    alias(libs.plugins.convention.android.compose)
+}
+
+android {
+    namespace = "dev.rahulghag.sample.greeting"
+}
+```
+
+## Plugins
+
+| Plugin id | Use it for | What it sets up |
+|---|---|---|
+| `convention.android.application` | The app module | compileSdk / minSdk / targetSdk, Java 17, Kotlin compiler options |
+| `convention.android.library` | Feature and core Android modules | Same as above, plus a module-derived `resourcePrefix` and JUnit |
+| `convention.android.compose` | Any Android module with UI | Compose compiler, Compose BOM, tooling, optional stability reports |
+| `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17, JUnit |
+
+SDK levels live in one file — [`AndroidConfig.kt`](build-logic/convention/src/main/kotlin/dev/rahulghag/buildlogic/AndroidConfig.kt). Bumping `compileSdk` for the whole project is a one-line change.
+
+## Useful flags
+
+```bash
+# Fail the build on any Kotlin warning (CI always runs with this)
+./gradlew build -PwarningsAsErrors=true
+
+# Write Compose compiler stability reports to build/compose/
+./gradlew assembleRelease -PcomposeReports=true
+```
+
+## Sample
+
+[`sample/`](sample) is a tiny 3-module app that uses only these conventions — it's the integration test for the plugins:
+
+```
+sample/
+├── app/               convention.android.application + compose
+├── feature-greeting/  convention.android.library + compose
+└── core-model/        convention.jvm.library
+```
+
+## Design notes
+
+- **Included build, not `buildSrc`.** Changes to `buildSrc` invalidate the whole build's cache; an included build only rebuilds what changed, and it can be extracted into a published plugin later without rewriting anything.
+- **Plugins read the version catalog** instead of hardcoding versions, so `gradle/libs.versions.toml` stays the single source of truth for every dependency.
+- **`warningsAsErrors` is a flag, not a default.** Strict locally slows iteration; strict in CI is what keeps the codebase clean.
+- **Compose is a separate plugin** rather than a flag on the library plugin, so non-UI modules don't pay for the Compose compiler.
+
+## Requirements
+
+JDK 17+ (CI uses 21), Android SDK with platform 37.2.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md).
+
+## License
+
+MIT

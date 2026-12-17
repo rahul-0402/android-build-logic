@@ -3,10 +3,10 @@
 Goal: one place for the Gradle conventions every Android project of mine starts from, so a new module is three lines of config instead of eighty.
 
 ## Milestone 1 — Conventions
-- [ ] Gradle wrapper, version catalog, included `build-logic` build
-- [ ] Convention plugins: Android application, Android library, Compose, JVM library
-- [ ] Sample app + sample feature module that use only the conventions
-- [ ] GitHub Actions CI: build, unit tests, lint
+- [x] Gradle wrapper, version catalog, included `build-logic` build
+- [x] Convention plugins: Android application, Android library, Compose, JVM library
+- [x] Sample app + sample feature module that use only the conventions
+- [x] GitHub Actions CI: build, unit tests, lint
 
 ## Milestone 2 — Code quality
 - [ ] Spotless + ktlint convention, enforced in CI
