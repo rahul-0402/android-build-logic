@@ -198,6 +198,14 @@ JDK 17+ (CI uses 21), Android SDK with platform 37.2.
 
 See [ROADMAP.md](ROADMAP.md).
 
+## Releasing
+
+1. Update [CHANGELOG.md](CHANGELOG.md) in a PR and merge it.
+2. Tag `main` (`git tag v1.1.0 && git push origin v1.1.0`) and publish a GitHub release from the tag.
+3. JitPack builds the tag on first request; check `https://jitpack.io/#rahul-0402/android-build-logic`.
+
+Consumers upgrade by changing the version in their `settings.gradle.kts`.
+
 ## License
 
 MIT

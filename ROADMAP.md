@@ -22,4 +22,4 @@ Goal: one place for the Gradle conventions every Android project of mine starts 
 - [x] Publishing convention for libraries (Maven Central)
 - [x] Publish the convention plugins themselves (JitPack, versioned tags) so other repos can apply them without copying `build-logic/`
 - [x] Docs: how to adopt these conventions in an existing project
-- [ ] v1.0.0 release
+- [x] v1.0.0 release
