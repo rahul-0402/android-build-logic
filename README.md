@@ -34,6 +34,51 @@ Every module plugin also applies Spotless with ktlint, JUnit 5 for unit tests, K
 
 SDK levels live in one file — [`AndroidConfig.kt`](build-logic/convention/src/main/kotlin/dev/rahulghag/buildlogic/AndroidConfig.kt). Bumping `compileSdk` for the whole project is a one-line change.
 
+## Using the conventions in another project
+
+The plugins and the version catalog are published from `build-logic/`. Releases are tags, served by JitPack:
+
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        maven("https://jitpack.io")
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id.startsWith("convention.")) {
+                useModule("com.github.rahul-0402.android-build-logic:convention:v1.0.0")
+            }
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        maven("https://jitpack.io")
+        google()
+        mavenCentral()
+    }
+    versionCatalogs {
+        create("libs") { from("com.github.rahul-0402.android-build-logic:catalog:v1.0.0") }
+    }
+}
+```
+
+Then declare the underlying plugins once in the root `build.gradle.kts` (`alias(libs.plugins.android.library) apply false`, and so on — see [`tests/consumer`](tests/consumer/build.gradle.kts)) and use the `convention.*` plugins in modules exactly as in this repo.
+
+Two things worth knowing:
+
+- **The catalog is part of the contract.** The plugins read versions from `libs`, so a consumer imports the published catalog. Need extra libraries? Add a second catalog (`create("appLibs")`) instead of editing this one.
+- **AGP, Kotlin and the tooling plugins are `compileOnly`.** The consumer's root build decides their versions; upgrading the conventions never silently upgrades AGP.
+
+Moving an existing project over? [docs/adopting.md](docs/adopting.md) walks through it one layer at a time, using `spotless.ratchetFrom` and `dependencyAnalysis.severity=warn` so `main` stays green throughout.
+
+[`tests/consumer`](tests/consumer) is a separate project built in CI against freshly published artifacts, so a change that would break consumers fails the PR here first.
+
 ## Adding a module
 
 ```bash
@@ -116,6 +161,10 @@ Fails if a module declares a dependency it doesn't use, uses one it only gets tr
 ## Useful flags
 
 ```bash
+# Gradual adoption (see docs/adopting.md)
+./gradlew spotlessCheck -Pspotless.ratchetFrom=origin/main
+./gradlew buildHealth -PdependencyAnalysis.severity=warn
+
 # Fail the build on any Kotlin warning (CI always runs with this)
 ./gradlew build -PwarningsAsErrors=true
 

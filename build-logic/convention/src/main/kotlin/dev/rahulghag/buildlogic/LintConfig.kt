@@ -4,15 +4,16 @@ import com.android.build.api.dsl.Lint
 import org.gradle.api.Project
 
 /**
- * Same lint rules for every Android module, read from config/lint/lint.xml.
+ * Same lint rules for every Android module, read from config/lint/lint.xml when the project has one.
  *
- * Each module keeps its own lint-baseline.xml: existing issues are recorded once,
- * new issues fail the build. Regenerate with ./gradlew :module:updateLintBaseline.
+ * Modules with a lint-baseline.xml record existing issues there; new issues fail the build.
+ * Create or refresh one with ./gradlew :module:updateLintBaseline.
+ * Both files are optional so a project adopting these conventions builds before it has either.
  */
 internal fun Project.configureAndroidLint(lint: Lint) {
     lint.apply {
-        lintConfig = rootProject.file("config/lint/lint.xml")
-        baseline = file("lint-baseline.xml")
+        rootProject.file("config/lint/lint.xml").takeIf { it.exists() }?.let { lintConfig = it }
+        file("lint-baseline.xml").takeIf { it.exists() }?.let { baseline = it }
         abortOnError = true
         warningsAsErrors = false
         checkReleaseBuilds = true

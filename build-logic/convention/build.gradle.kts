@@ -1,9 +1,12 @@
 plugins {
     `kotlin-dsl`
+    `maven-publish`
 }
 
-group = "dev.rahulghag.buildlogic"
+// group and version come from build-logic/gradle.properties (JitPack overrides them on release builds).
 
+// The Android, Kotlin and tooling plugins stay compileOnly: a consuming project picks their versions
+// (declared `apply false` in its root build), so these conventions never force an AGP upgrade on anyone.
 dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
