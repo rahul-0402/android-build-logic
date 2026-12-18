@@ -13,6 +13,9 @@ internal fun Project.configureSpotless() {
     val ktlintVersion = libs.findVersion("ktlint").get().requiredVersion
 
     extensions.configure<SpotlessExtension> {
+        // -Pspotless.ratchetFrom=origin/main only checks files changed since that ref, so a large
+        // existing codebase can adopt formatting without one giant reformat commit.
+        providers.gradleProperty("spotless.ratchetFrom").orNull?.let { ratchetFrom(it) }
         kotlin {
             target("src/**/*.kt")
             targetExclude("**/build/**")

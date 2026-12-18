@@ -12,6 +12,11 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
         check(this == rootProject) { "convention.dependency.analysis is meant for the root project only" }
         pluginManager.apply("com.autonomousapps.dependency-analysis")
 
+        // -PdependencyAnalysis.severity=warn (or in gradle.properties) reports issues without failing,
+        // which is how an existing project adopts the check before its dependency graph is clean.
+        val severity = providers.gradleProperty("dependencyAnalysis.severity").getOrElse("fail")
+        require(severity in setOf("fail", "warn")) { "dependencyAnalysis.severity must be fail or warn, was $severity" }
+
         extensions.configure<DependencyAnalysisExtension> {
             // Libraries that ship as one family. Declaring material3 is enough to get compose ui/foundation/runtime;
             // without bundles the plugin would ask every module to list each artifact separately.
@@ -25,18 +30,18 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
                 all {
                     // Listed one by one rather than onAny: onAny also wins over a more specific handler,
                     // which would make the module-structure exception below impossible.
-                    onUsedTransitiveDependencies { severity("fail") }
-                    onIncorrectConfiguration { severity("fail") }
-                    onCompileOnly { severity("fail") }
-                    onRuntimeOnly { severity("fail") }
-                    onUnusedAnnotationProcessors { severity("fail") }
-                    onRedundantPlugins { severity("fail") }
+                    onUsedTransitiveDependencies { severity(severity) }
+                    onIncorrectConfiguration { severity(severity) }
+                    onCompileOnly { severity(severity) }
+                    onRuntimeOnly { severity(severity) }
+                    onUnusedAnnotationProcessors { severity(severity) }
+                    onRedundantPlugins { severity(severity) }
                     // "This Android module could be JVM" is right for a module that's still empty, e.g. one
                     // just created with scripts/new-module. Keep it visible without blocking the build.
                     onModuleStructure { severity("warn") }
                     // Compose tooling is needed for @Preview in the IDE even though no code references it at compile time.
                     onUnusedDependencies {
-                        severity("fail")
+                        severity(severity)
                         exclude("androidx.compose.ui:ui-tooling", "androidx.compose.ui:ui-tooling-preview")
                         // Added to every module by the test convention so they're there when a test needs them.
                         exclude(
