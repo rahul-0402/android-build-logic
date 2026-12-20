@@ -15,6 +15,7 @@ dependencies {
     compileOnly(libs.dependencyAnalysis.gradlePlugin)
     compileOnly(libs.kover.gradlePlugin)
     compileOnly(libs.mavenPublish.gradlePlugin)
+    compileOnly(libs.roborazzi.gradlePlugin)
 }
 
 tasks.validatePlugins {
@@ -35,6 +36,10 @@ gradlePlugin {
         register("androidCompose") {
             id = libs.plugins.convention.android.compose.get().pluginId
             implementationClass = "AndroidComposeConventionPlugin"
+        }
+        register("androidScreenshot") {
+            id = libs.plugins.convention.android.screenshot.get().pluginId
+            implementationClass = "AndroidScreenshotConventionPlugin"
         }
         register("spotless") {
             id = libs.plugins.convention.spotless.get().pluginId

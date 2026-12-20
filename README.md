@@ -24,6 +24,7 @@ android {
 | `convention.android.application` | The app module | compileSdk / minSdk / targetSdk, Java 17, Kotlin compiler options |
 | `convention.android.library` | Feature and core Android modules | Same as above, plus a module-derived `resourcePrefix` |
 | `convention.android.compose` | Any Android module with UI | Compose compiler, Compose BOM, tooling, optional stability reports |
+| `convention.android.screenshot` | Modules with screenshot tests | Roborazzi on Robolectric (native graphics), goldens in `src/test/screenshots` |
 | `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17 |
 | `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
 | `convention.dependency.analysis` | The root project only | `buildHealth` task: unused, misdeclared and undeclared dependencies |

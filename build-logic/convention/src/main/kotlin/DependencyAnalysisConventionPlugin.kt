@@ -25,6 +25,8 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
                 bundle("activity") { includeGroup("androidx.activity") }
                 bundle("lifecycle") { includeGroup("androidx.lifecycle") }
                 bundle("junit") { include("^org\\.junit\\..*") }
+                bundle("roborazzi") { includeGroup("io.github.takahirom.roborazzi") }
+                bundle("robolectric") { includeGroup("org.robolectric") }
             }
             issues {
                 all {
@@ -48,6 +50,13 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
                             "org.junit.jupiter:junit-jupiter",
                             "app.cash.turbine:turbine",
                             "org.jetbrains.kotlinx:kotlinx-coroutines-test",
+                        )
+                        // Added by the screenshot convention; a module uses either the rule-based or the lambda API.
+                        exclude(
+                            "io.github.takahirom.roborazzi:roborazzi",
+                            "io.github.takahirom.roborazzi:roborazzi-compose",
+                            "androidx.compose.ui:ui-test-junit4",
+                            "androidx.compose.ui:ui-test-manifest",
                         )
                     }
                 }

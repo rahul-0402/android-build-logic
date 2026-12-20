@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.dependency.analysis) apply false
     alias(libs.plugins.kover) apply false
     alias(libs.plugins.maven.publish) apply false
+    alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.convention.spotless)
     alias(libs.plugins.convention.dependency.analysis)
     alias(libs.plugins.convention.coverage)
