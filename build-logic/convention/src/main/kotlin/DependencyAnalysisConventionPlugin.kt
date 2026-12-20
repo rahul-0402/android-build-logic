@@ -26,6 +26,7 @@ class DependencyAnalysisConventionPlugin : Plugin<Project> {
                 bundle("lifecycle") { includeGroup("androidx.lifecycle") }
                 bundle("junit") { include("^org\\.junit\\..*") }
                 bundle("roborazzi") { includeGroup("io.github.takahirom.roborazzi") }
+                bundle("robolectric") { includeGroup("org.robolectric") }
             }
             issues {
                 all {
