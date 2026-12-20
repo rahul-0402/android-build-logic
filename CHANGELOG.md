@@ -3,6 +3,13 @@
 Versions are git tags. JitPack builds each tag into
 `com.github.rahul-0402.android-build-logic:convention:<tag>` and `:catalog:<tag>`.
 
+## Unreleased
+
+### Added
+- `convention.android.screenshot` — Roborazzi screenshot tests on Robolectric with native graphics and hardware rendering. Goldens live in `src/test/screenshots`; `recordRoborazziDebug` writes them, `verifyRoborazziDebug` compares. A plain `test` run renders without comparing.
+- Catalog: Roborazzi 1.82.0, Robolectric 4.18.1, JUnit 4.13.2 with the JUnit 5 vintage engine, Compose `ui-test-junit4` / `ui-test-manifest`.
+- `buildHealth` treats the Roborazzi artifacts as one family, like Compose.
+
 ## v1.0.0 — 2026-12-18
 
 First release.
