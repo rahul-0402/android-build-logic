@@ -1,0 +1,4 @@
+public final class consumer/ui/CounterTextKt {
+	public static final fun CounterText (Lconsumer/core/Counter;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
