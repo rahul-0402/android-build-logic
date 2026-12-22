@@ -16,6 +16,9 @@ mavenPublish = "0.37.0"
 roborazzi = "1.82.0"
 robolectric = "4.18.1"
 junit4 = "4.13.2"
+binaryCompatibilityValidator = "0.18.2"
+asm = "9.11.1"
+javaDiffUtils = "4.12"
 
 [libraries]
 # Build logic
@@ -27,6 +30,12 @@ kover-gradlePlugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", ver
 mavenPublish-gradlePlugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "mavenPublish" }
 spotless-gradlePlugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 roborazzi-gradlePlugin = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
+
+# ABI dumps (convention.android.abi). Resolved into an isolated worker classpath, never onto the build classpath.
+kotlinx-binaryCompatibilityValidator = { module = "org.jetbrains.kotlinx:binary-compatibility-validator", version.ref = "binaryCompatibilityValidator" }
+kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
+asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
+javaDiffUtils = { module = "io.github.java-diff-utils:java-diff-utils", version.ref = "javaDiffUtils" }
 
 # AndroidX
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
@@ -74,6 +83,7 @@ convention-android-application = { id = "convention.android.application" }
 convention-android-library = { id = "convention.android.library" }
 convention-android-compose = { id = "convention.android.compose" }
 convention-android-screenshot = { id = "convention.android.screenshot" }
+convention-android-abi = { id = "convention.android.abi" }
 convention-jvm-library = { id = "convention.jvm.library" }
 convention-spotless = { id = "convention.spotless" }
 convention-dependency-analysis = { id = "convention.dependency.analysis" }
