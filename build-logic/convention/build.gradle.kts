@@ -16,6 +16,9 @@ dependencies {
     compileOnly(libs.kover.gradlePlugin)
     compileOnly(libs.mavenPublish.gradlePlugin)
     compileOnly(libs.roborazzi.gradlePlugin)
+    // Only the ABI workers touch these; at runtime they come from each project's own isolated classpath.
+    compileOnly(libs.kotlinx.binaryCompatibilityValidator)
+    compileOnly(libs.javaDiffUtils)
 }
 
 tasks.validatePlugins {
@@ -40,6 +43,10 @@ gradlePlugin {
         register("androidScreenshot") {
             id = libs.plugins.convention.android.screenshot.get().pluginId
             implementationClass = "AndroidScreenshotConventionPlugin"
+        }
+        register("androidAbi") {
+            id = libs.plugins.convention.android.abi.get().pluginId
+            implementationClass = "AndroidAbiConventionPlugin"
         }
         register("spotless") {
             id = libs.plugins.convention.spotless.get().pluginId
