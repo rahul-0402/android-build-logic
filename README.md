@@ -25,6 +25,7 @@ android {
 | `convention.android.library` | Feature and core Android modules | Same as above, plus a module-derived `resourcePrefix` |
 | `convention.android.compose` | Any Android module with UI | Compose compiler, Compose BOM, tooling, optional stability reports |
 | `convention.android.screenshot` | Modules with screenshot tests | Roborazzi on Robolectric (native graphics), goldens in `src/test/screenshots` |
+| `convention.android.abi` | Android libraries with a public API | `apiCheck` / `apiDump` against a committed `api/<module>.api` dump |
 | `convention.jvm.library` | Pure Kotlin modules (models, domain) | Kotlin JVM, Java 17 |
 | `convention.spotless` | The root project only | Formats root build scripts and the `build-logic` sources |
 | `convention.dependency.analysis` | The root project only | `buildHealth` task: unused, misdeclared and undeclared dependencies |
@@ -139,6 +140,26 @@ To publish from CI, set these repository secrets and expose them as environment 
 (`ORG_GRADLE_PROJECT_<name>`): `mavenCentralUsername`, `mavenCentralPassword` (a Central Portal user token),
 `signingInMemoryKey`, `signingInMemoryKeyPassword`. Signing only switches on when a key is present, so local and
 PR builds don't need one. Uploads arrive in the Central Portal as a staged deployment that you release manually.
+
+## Binary compatibility
+
+Add `alias(libs.plugins.convention.android.abi)` to an Android library. It dumps the public ABI of the release
+classes to `api/<module>.api` in the format of the Kotlin
+[binary-compatibility-validator](https://github.com/Kotlin/binary-compatibility-validator), and `check` fails when
+the compiled classes stop matching it.
+
+```bash
+./gradlew :feature:apiDump    # write api/feature.api; commit it
+./gradlew :feature:apiCheck   # fails with a diff if the ABI changed (part of `check`)
+```
+
+Any change fails, additions included, so every API change shows up as a reviewed line in the dump. Generated
+classes nobody calls are left out: `R`, `BuildConfig` and Compose's `ComposableSingletons` lambda holders.
+
+Why not the Kotlin Gradle plugin's `abiValidation` or the validator's own plugin? Both read the Kotlin
+compilation's output directories, and with AGP's built-in Kotlin those are empty, so they dump nothing. This
+convention takes the release classes from AGP's artifacts API and runs the validator's dump code on them in an
+isolated worker. The output format is the same, so switching back later only changes the plugin, not the dump.
 
 ## Lint
 
