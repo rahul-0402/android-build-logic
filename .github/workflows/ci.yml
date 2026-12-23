@@ -44,6 +44,7 @@ jobs:
         run: |
           ./gradlew publishToMavenLocal
           ls ~/.m2/repository/dev/rahulghag/buildlogic/sample/feature-greeting/*/feature-greeting-*-sources.jar
+          python3 scripts/check-published-versions.py ~/.m2/repository/dev/rahulghag/buildlogic/sample/*/*/
 
       - name: Coverage report and minimum check
         run: ./gradlew :koverXmlReportCoverage :koverHtmlReportCoverage :koverVerifyCoverage
