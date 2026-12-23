@@ -129,7 +129,7 @@ POM_NAME=Sample greeting feature
 POM_DESCRIPTION=Compose greeting screen and ViewModel.
 ```
 
-Group, version, license, developer and SCM details are shared in the root `gradle.properties`. Android libraries publish their `release` variant as an AAR; Kotlin/JVM modules publish a JAR. Both get sources and javadoc jars, which Maven Central requires.
+Group, version, license, developer and SCM details are shared in the root `gradle.properties`. Android libraries publish their `release` variant as an AAR; Kotlin/JVM modules publish a JAR. Both get sources and javadoc jars, which Maven Central requires. Dependencies versioned by a BOM (Compose) are published with the version the build resolved, so consumers don't need the same BOM to compile against the library. CI checks that with `scripts/check-published-versions.py`.
 
 ```bash
 ./gradlew publishToMavenLocal      # works anywhere, no credentials
